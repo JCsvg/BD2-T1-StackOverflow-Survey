@@ -1,6 +1,0 @@
-$ docker compose config --quiet     # 1. válido? (sem saída, sim)
-$ docker compose down -v            # 2. zera tudo
-$ docker compose up -d --wait       # 3. sobe e espera ficar healthy
-$ docker compose ps                 # 4. (healthy) e a seta na porta
-$ docker compose logs db            # 5. os scripts rodaram?
-$ psql -c "SELECT count(*) FROM produtos;"    # 6. dados lá?
