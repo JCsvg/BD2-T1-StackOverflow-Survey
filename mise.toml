@@ -2,7 +2,7 @@
 PGHOST = "localhost"
 PGPORT = "5433"
 PGUSER = "bd2_t2"
-PGPASSWORD = "bancoKaster"
+# PGPASSWORD fica em mise.local.toml (fora do git). Modelo: mise.local.toml.example
 PGDATABASE = "bd2"
 
 [tasks."db:up"]

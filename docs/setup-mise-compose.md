@@ -8,7 +8,7 @@ Os dois arquivos prontos para este trabalho, com o significado de cada linha. Fo
 - `mise run entrega:testar` gerou o `entrega.sql` e rodou ele num banco vazio;
 - `psql` sem nenhuma flag conectou como `bd2_t2` no banco `bd2`.
 
-Os valores de usuário, senha e banco são os que já estavam no `compose.yaml` (`bd2_t2`, `bancoKaster`, `bd2`), porque o volume `bd2_t1_dados` já existia com eles.
+Usuário e banco (`bd2_t2` e `bd2`) são os que já estavam no `compose.yaml`, porque o volume `bd2_t1_dados` já existia com eles. A senha não fica no repositório: vai em `mise.local.toml` (ver abaixo).
 
 ---
 
@@ -22,7 +22,7 @@ services:
     image: postgres:18
     environment:
       POSTGRES_USER: ${PGUSER:?rode pelo mise}
-      POSTGRES_PASSWORD: ${PGPASSWORD:?rode pelo mise}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?defina PGPASSWORD em mise.local.toml}
       POSTGRES_DB: ${PGDATABASE:?rode pelo mise}
     ports:
       - "${PGPORT:?rode pelo mise}:5432"
@@ -71,8 +71,8 @@ Comparado com a versão anterior do arquivo, corrige três erros:
 PGHOST = "localhost"
 PGPORT = "5433"
 PGUSER = "bd2_t2"
-PGPASSWORD = "bancoKaster"
 PGDATABASE = "bd2"
+# PGPASSWORD fica em mise.local.toml (fora do git). Modelo: mise.local.toml.example
 
 [tasks."db:up"]
 description = "Sobe o Postgres e espera ficar pronto"
@@ -142,6 +142,17 @@ São as 5 variáveis que o `psql` lê sozinho. Elas existem enquanto você está
 | `PGPASSWORD` | (sem flag) | Vira `POSTGRES_PASSWORD` no compose |
 | `PGDATABASE` | `psql -d` | Vira `POSTGRES_DB` no compose |
 
+### `mise.local.toml` (a senha)
+
+O mise junta o `mise.toml` com o `mise.local.toml` da mesma pasta, e o `.local` vence em caso de conflito. A senha fica só nele, e ele está no `.gitignore`:
+
+```toml
+[env]
+PGPASSWORD = "sua-senha"
+```
+
+O repositório traz o modelo `mise.local.toml.example`. Quem clonar copia para `mise.local.toml` e escolhe a própria senha.
+
 ### Partes de uma task
 
 | Campo | Significado |
@@ -176,9 +187,10 @@ São as 5 variáveis que o `psql` lê sozinho. Elas existem enquanto você está
 
 ## Depois de colar os dois arquivos
 
-1. `mise trust` (só na primeira vez, autoriza o `mise.toml`).
-2. `mise run db:up`.
-3. `mise run psql`, e dentro dele `SELECT current_user;`. Tem que responder `bd2_t2`.
+1. Copie `mise.local.toml.example` para `mise.local.toml` e ponha a senha.
+2. `mise trust` (só na primeira vez, autoriza o `mise.toml`).
+3. `mise run db:up`.
+4. `mise run psql`, e dentro dele `SELECT current_user;`. Tem que responder `bd2_t2`.
 
 Se der `password authentication failed`, o volume antigo foi criado com outros valores. Rode `mise run db:zerar`: ele está vazio, então nada se perde.
 
@@ -187,5 +199,4 @@ Para conferir o que o mise exporta: `mise env`. Para conferir o compose já com 
 ## Decisões em aberto
 
 - Se `bd2_t2` era para ser `bd2_t1`, troque no `mise.toml` e rode `mise run db:zerar`.
-- Com a senha no `mise.toml`, ela vai para o git. Para um banco local de trabalho acadêmico, acho aceitável. A alternativa é mover o `[env]` para um `mise.local.toml` e pôr esse arquivo no `.gitignore`.
 - O `run.sh` fica redundante com a task `entrega`. Pode ser apagado.

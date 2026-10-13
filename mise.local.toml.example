@@ -1,0 +1,4 @@
+# Copie para mise.local.toml (que fica fora do git) e troque o valor.
+# Se o volume do banco já existe, a senha só muda depois de: mise run db:zerar
+[env]
+PGPASSWORD = "troque-esta-senha"

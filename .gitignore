@@ -1,2 +1,16 @@
-.vscode/
+# Dados do survey: 135 a 153 MB por arquivo, acima do limite de 100 MB do GitHub.
+# Baixar da fonte, ver README
 src/data/
+
+# Segredos e config local
+mise.local.toml
+/.env
+.env.local
+
+# Editor, IDE e Claude Code
+.vscode/
+.claude/settings.local.json
+*.Identifier
+
+# Arquivos gerados do LaTeX
+build/

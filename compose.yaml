@@ -5,7 +5,7 @@ services:
     image: postgres:18
     environment:
       POSTGRES_USER: ${PGUSER:?rode pelo mise}
-      POSTGRES_PASSWORD: ${PGPASSWORD:?rode pelo mise}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?defina PGPASSWORD em mise.local.toml}
       POSTGRES_DB: ${PGDATABASE:?rode pelo mise}
     ports:
       - "${PGPORT:?rode pelo mise}:5432"
