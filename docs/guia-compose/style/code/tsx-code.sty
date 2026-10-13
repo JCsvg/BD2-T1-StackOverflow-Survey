@@ -1,0 +1,14 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style/code/tsx-code}[2026/10/02 Bloco de codigo TSX (React)]
+\RequirePackage{style/code/ts-code}
+
+% O listings nao entende JSX. Usar < e > como delimitador quebra em "() =>",
+% entao o realce e por vocabulario: tags HTML na cor de tipo, hooks e
+% atributos do React na cor de funcao.
+\lstdefinestyle{tsxdark}{
+  style=tsdark,
+  morekeywords=[2]{div,span,p,a,h1,h2,h3,ul,ol,li,main,section,header,footer,nav,aside,article,form,label,input,select,option,optgroup,textarea,button,fieldset,legend,table,caption,thead,tbody,tfoot,tr,th,td,strong,em,small,time,img},
+  morekeywords=[3]{useState,useEffect,useMemo,useRef,useCallback,useContext,useReducer,createRoot,StrictMode,className,htmlFor,onClick,onChange,onSubmit,key,props,children},
+}
+\DeclareCodeLang{tsx}{tsxdark}
+\endinput

@@ -1,0 +1,14 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style/code/html-code}[2026/10/01 Bloco de codigo HTML]
+\RequirePackage{style/code/code-base}
+
+\lstdefinestyle{htmldark}{
+  style=codebase,
+  language=HTML,
+  keywordstyle=\color{codetype},
+  tagstyle=\color{codekw},
+  morekeywords={class,id,href,src,alt,lang,charset,name,content,rel,type,style,title,width,height,placeholder,value,for,required,min,max,step,method,action,scope,colspan,rowspan,role,datetime,autocomplete,inputmode,checked,selected,disabled,hidden,defer,media,loading,pattern,minlength,maxlength,aria-label,aria-describedby,aria-live},
+  moredelim=[s][\color{codecomment}]{<!--}{-->},
+}
+\DeclareCodeLang{html}{htmldark}
+\endinput

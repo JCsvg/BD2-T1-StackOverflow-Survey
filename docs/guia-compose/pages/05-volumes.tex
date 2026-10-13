@@ -1,0 +1,140 @@
+\section{Passo 5: \texttt{volumes}, não perder os dados}
+
+\objetivo{entender por que os dados somem, e fazer eles ficarem.}
+
+\subsection{Primeiro, o problema}
+
+Ainda \textbf{sem volume}, crie uma tabela, derrube e suba de novo:
+
+\begin{termcode}
+$ docker compose exec db psql -U loja -d loja \
+    -c "CREATE TABLE teste (id int); INSERT INTO teste VALUES (1);"
+CREATE TABLE
+INSERT 0 1
+$ docker compose down
+$ docker compose up -d
+$ docker compose exec db psql -U loja -d loja \
+    -c "SELECT * FROM teste;"
+<@\erro@>ERROR:  relation "teste" does not exist
+\end{termcode}
+
+A tabela sumiu. O \cmd{down} apaga o container, e os dados estavam dentro
+dele. Imagine isso depois de carregar 3 surveys do Stack Overflow.
+
+\subsection{A solução: volume nomeado}
+
+\begin{yamlcode}[legenda=compose.yaml]
+name: loja
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: loja
+      POSTGRES_PASSWORD: loja123
+      POSTGRES_DB: loja
+    ports:
+      - "5433:5432"
+<@\novo@>    volumes:
+<@\novo@>      - dados:/var/lib/postgresql
+<@\novo@>
+<@\novo@>volumes:
+<@\novo@>  dados:
+\end{yamlcode}
+
+A palavra \cmd{volumes} aparece \textbf{duas vezes}, com papéis diferentes:
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Onde & Papel \\
+\midrule
+Dentro de \cmd{db} (4 espaços) & \textbf{Usa}: monta o volume \cmd{dados} na pasta \cmd{/var/lib/postgresql} do container. Formato \cmd{nome:caminho\_no\_container}. \\
+Na margem esquerda & \textbf{Declara}: diz que o volume \cmd{dados} existe. Fica vazio depois dos dois pontos, e isso está certo: quer dizer ``configuração padrão''. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{termcode}
+$ docker compose up -d
+<@\novo@> Volume loja_dados Created
+ Container loja-db-1 Started
+$ psql ... -c "CREATE TABLE teste (id int); INSERT ... (1);"
+$ docker compose down
+ Container loja-db-1 Removed
+ Network loja_default Removed
+$ docker compose up -d
+$ psql ... -c "SELECT * FROM teste;"
+ id
+----
+<@\novo@>  1
+$ docker volume ls --filter name=loja
+DRIVER    VOLUME NAME
+local     loja_dados
+\end{termcode}
+
+O \cmd{down} removeu container e rede, mas \textbf{não} o volume. Os dados
+sobreviveram. O nome real é \cmd{loja\_dados}: o prefixo do \cmd{name} mais o
+nome do volume.
+
+\begin{cuidado}
+\cmd{docker compose down} mantém o volume. \cmd{docker compose down -v}
+\textbf{apaga o volume e todos os dados}. Use \cmd{-v} só quando quiser
+recomeçar do zero.
+\end{cuidado}
+
+\subsection{Três erros deste passo}
+
+\textbf{1. Nome diferente nos dois lugares.}
+
+\begin{yamlcode}[legenda=compose.yaml (trecho)]
+    volumes:
+      - dados:/var/lib/postgresql
+
+volumes:
+<@\erro@>  dado:
+\end{yamlcode}
+
+\begin{termcode}
+$ docker compose config --quiet
+<@\erro@>service "db" refers to undefined volume dados:
+<@\erro@>invalid compose project
+\end{termcode}
+
+\textbf{2. Caminho antigo.} Até a versão 17, o volume ia em
+\cmd{/var/lib/postgresql/data}, e é isso que você vai achar na maioria dos
+tutoriais. Na 18 mudou. Usando o caminho antigo com a 18:
+
+\begin{termcode}
+$ docker compose ps -a
+<@\erro@>Exited (1) 5 seconds ago
+$ docker compose logs db
+<@\erro@>db-1  | Error: in 18+, these Docker images are configured to
+<@\erro@>db-1  |        store database data in a format which is compatible
+<@\erro@>db-1  |        with "pg_ctlcluster" ...
+<@\destaque@>db-1  |        The suggested container configuration for 18+ is
+<@\destaque@>db-1  |        to place a single mount at /var/lib/postgresql ...
+\end{termcode}
+
+A própria imagem explica no log. Mais um motivo para sempre ler \cmd{logs}.
+
+\textbf{3. Trocar a senha depois.} Mudei \cmd{POSTGRES\_PASSWORD} para
+\cmd{outrasenha} e subi de novo:
+
+\begin{termcode}
+$ docker compose up -d
+$ PGPASSWORD=outrasenha psql -h localhost -p 5433 -U loja -d loja
+<@\erro@>FATAL:  password authentication failed for user "loja"
+\end{termcode}
+
+As variáveis \cmd{POSTGRES\_*} só são lidas \textbf{quando o volume está
+vazio}, na criação do banco. Depois disso, a senha está gravada nos dados.
+Para valer a nova: \cmd{docker compose down -v} e \cmd{up -d} (perde os
+dados).
+
+\begin{fonte}
+Caminho dos dados por versão: hub.docker.com/\_/postgres, seção \emph{Where
+to Store Data} e a nota sobre \cmd{PGDATA}. A mudança da 18:
+github.com/docker-library/postgres/pull/1259 (o link que aparece no próprio
+erro). Volumes no Compose: docs.docker.com/reference/compose-file/volumes/.
+\end{fonte}

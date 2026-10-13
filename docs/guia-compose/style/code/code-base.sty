@@ -1,0 +1,122 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style/code/code-base}[2026/10/01 Base dos blocos de codigo, tema escuro]
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{xcolor}
+\RequirePackage{listings}
+\RequirePackage[listings,skins,breakable]{tcolorbox}
+
+% Paleta
+\definecolor{codebg}{HTML}{1C2128}
+\definecolor{codetext}{HTML}{C9D1D9}
+\definecolor{codekw}{HTML}{FF7B72}
+\definecolor{codetype}{HTML}{3DDC97}
+\definecolor{codecomment}{HTML}{768390}
+\definecolor{codestring}{HTML}{A5D6FF}
+\definecolor{codenumber}{HTML}{79C0FF}
+\definecolor{codefunc}{HTML}{D2A8FF}
+
+% Acentos do portugues dentro do listings
+\lstset{literate=
+  {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+  {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+  {à}{{\`a}}1 {â}{{\^a}}1 {ê}{{\^e}}1 {ô}{{\^o}}1
+  {ã}{{\~a}}1 {õ}{{\~o}}1 {Ã}{{\~A}}1 {Õ}{{\~O}}1
+  {ç}{{\c c}}1 {Ç}{{\c C}}1 {’}{{'}}1 {‘}{{`}}1
+  {ℹ}{{\textit{i}}}1 {✖}{{$\times$}}1 {✔}{{$\surd$}}1 {✓}{{$\surd$}}1 {…}{{...}}3
+  {➜}{{$\rightarrow$}}1 {│}{{|}}1 {◇}{{$\diamond$}}1 {└}{{+}}1 {├}{{+}}1 {─}{{-}}1
+}
+
+\lstdefinestyle{codebase}{
+  basicstyle=\ttfamily\small\color{codetext},
+  keywordstyle=\color{codekw},
+  keywordstyle={[2]\color{codetype}},
+  keywordstyle={[3]\color{codefunc}},
+  commentstyle=\color{codecomment},
+  stringstyle=\color{codestring},
+  numberstyle=\color{codenumber},
+  identifierstyle=\color{codetext},
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  upquote=true,
+  tabsize=4,
+  breaklines=true,
+  breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{codecomment}{$\hookrightarrow$}\space},
+  numbers=none,
+  xleftmargin=0pt,
+  aboveskip=0pt,
+  belowskip=0pt,
+  escapeinside={<@}{@>},  % para \novo, \erro e \destaque, ver abaixo
+}
+
+% Marcas de linha. No começo da linha do bloco: <@\novo@>, <@\erro@>, <@\destaque@>.
+% Pintam uma faixa atrás da linha e uma barra na margem, sem mudar a indentação.
+\definecolor{codenovobg}{HTML}{1F3B2A}
+\definecolor{codenovo}{HTML}{3FB950}
+\definecolor{codeerrobg}{HTML}{442326}
+\definecolor{codeerro}{HTML}{F85149}
+\definecolor{codedestaquebg}{HTML}{3B3420}
+\definecolor{codedestaque}{HTML}{D29922}
+\newcommand{\MarcaLinha}[2]{%
+  \makebox[0pt][l]{\hspace{-14pt}\textcolor{#2}{\rule[-0.32\baselineskip]{2.5pt}{\baselineskip}}%
+    \textcolor{#1}{\rule[-0.32\baselineskip]{\dimexpr\linewidth+14pt\relax}{\baselineskip}}}}
+\newcommand{\novo}{\MarcaLinha{codenovobg}{codenovo}}
+\newcommand{\erro}{\MarcaLinha{codeerrobg}{codeerro}}
+\newcommand{\destaque}{\MarcaLinha{codedestaquebg}{codedestaque}}
+
+\tcbset{
+  codebox/.style={
+    enhanced,
+    breakable,
+    colback=codebg,
+    colupper=codetext,  % sem isto, a parte depois de uma quebra de pagina volta ao preto
+    colframe=codebg,
+    boxrule=0pt,
+    arc=4pt,
+    left=14pt, right=14pt, top=12pt, bottom=12pt,
+    before skip=10pt, after skip=10pt,
+    listing only,
+  },
+  % legenda=compose.yaml: etiqueta em maiúsculas no topo do bloco
+  legenda/.style={
+    title={\MakeUppercase{\detokenize{#1}}},
+    fonttitle=\sffamily\bfseries\scriptsize,
+    coltitle=codecomment,
+    colbacktitle=codebg,
+    titlerule=0pt,
+    toptitle=8pt, bottomtitle=-6pt,
+  },
+}
+
+% Linha de legenda para o começo do documento: \legendablocos
+\newcommand{\AmostraLegenda}[3]{%
+  \tcbox[on line, enhanced, colback=#1, colframe=#1, boxrule=0pt, arc=2pt,
+    left=4pt, right=4pt, top=1pt, bottom=1pt,
+    borderline west={2.5pt}{0pt}{#2}]{\scriptsize\sffamily\color{codetext}#3}}
+\newcommand{\legendablocos}{%
+  \noindent\textbf{Legenda dos blocos:}\enspace
+  \AmostraLegenda{codebg}{codebg}{código ou arquivo}\enspace
+  \AmostraLegenda{codenovobg}{codenovo}{linha nova}\enspace
+  \AmostraLegenda{codeerrobg}{codeerro}{linha com erro}\enspace
+  \AmostraLegenda{codedestaquebg}{codedestaque}{destaque}\par}
+
+% \DeclareCodeLang{pre}{estilo} cria:
+%   ambiente   pre-code        \begin{<pre>code}[opções] ... \end{<pre>code}
+%   arquivo    \<pre>codefile[opções]{caminho}
+%   em linha   \<pre>inline{trecho}
+% Opções são do tcolorbox, ex.: [legenda=compose.yaml]
+\newcommand{\DeclareCodeLang}[2]{%
+  \tcbset{#1code/.style={codebox, listing options={style=#2}}}%
+  % !O{}: a opção só é lida se vier colada no \begin. Com O{} comum, o teste
+  % do colchete pularia a quebra de linha e leria o "#" da primeira linha do
+  % código como parâmetro de macro.
+  \DeclareTCBListing{#1code}{!O{}}{#1code, ##1}%
+  \expandafter\newcommand\csname #1codefile\endcsname[2][]{%
+    \tcbinputlisting{#1code, listing file={##2}, ##1}}%
+  \expandafter\newcommand\csname #1inline\endcsname[1]{%
+    \colorbox{codebg}{\lstinline[style=#2]{##1}}}%
+}
+\endinput

@@ -1,0 +1,25 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style/code/php-code}[2026/10/02 Bloco de codigo PHP]
+\RequirePackage{style/code/code-base}
+
+% Linguagem propria: a PHP do listings marca centenas de funcoes como
+% palavra-chave e esquece function, return, class e new. O $ faz parte do
+% nome da variavel (alsoletter), que sai na cor de texto.
+\lstdefinelanguage{PHP8}{
+  morekeywords={abstract,and,as,break,case,catch,class,clone,const,continue,declare,default,do,echo,else,elseif,enum,extends,final,finally,fn,for,foreach,function,global,if,implements,include,include_once,instanceof,interface,match,namespace,new,or,print,private,protected,public,readonly,require,require_once,return,static,switch,throw,trait,try,use,while,yield,null,true,false},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[l]{\#},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]",
+  morestring=[b]',
+}
+\lstdefinestyle{phpdark}{
+  style=codebase,
+  language=PHP8,
+  alsoletter={\$},
+  morekeywords=[2]{int,float,string,bool,array,object,mixed,void,never,callable,iterable,self,parent,PDO,PDOException,PDOStatement,Exception,Throwable,JsonException,InvalidArgumentException,DateTimeImmutable},
+  morekeywords=[3]{count,strlen,mb_strlen,array_map,array_filter,array_sum,array_column,array_key_exists,in_array,json_encode,json_decode,sprintf,printf,var_dump,print_r,isset,empty,unset,header,http_response_code,getenv,file_get_contents,trim,explode,implode,str_contains,str_starts_with,preg_match,intdiv,round,number_format,parse_url,strtoupper,strtolower,is_int,is_string,is_array,date,checkdate},
+}
+\DeclareCodeLang{php}{phpdark}
+\endinput

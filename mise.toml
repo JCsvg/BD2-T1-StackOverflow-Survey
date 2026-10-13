@@ -1,0 +1,61 @@
+[env]
+PGHOST = "localhost"
+PGPORT = "5433"
+PGUSER = "bd2_t2"
+PGPASSWORD = "bancoKaster"
+PGDATABASE = "bd2"
+
+[tasks."db:up"]
+description = "Sobe o Postgres e espera ficar pronto"
+run = "docker compose up -d --wait"
+
+[tasks."db:down"]
+description = "Para o Postgres, mantendo os dados"
+run = "docker compose down"
+
+[tasks."db:zerar"]
+description = "APAGA o banco inteiro e sobe vazio"
+confirm = "Apagar todos os dados do banco?"
+run = [
+  "docker compose down -v",
+  "docker compose up -d --wait",
+]
+
+[tasks.psql]
+description = "Abre o console do banco"
+depends = ["db:up"]
+run = "psql"
+
+[tasks.sql]
+description = "Executa um arquivo .sql no banco"
+depends = ["db:up"]
+usage = 'arg "<arquivo>" help="caminho do arquivo .sql"'
+run = 'psql -X -v ON_ERROR_STOP=1 -f "${usage_arquivo?}"'
+
+[tasks.tudo]
+description = "Roda src/sql/*.sql em ordem, no banco atual"
+depends = ["db:up"]
+run = '''
+for f in src/sql/*.sql; do
+  echo "== $f"
+  psql -X -v ON_ERROR_STOP=1 -f "$f" || exit 1
+done
+'''
+
+[tasks.entrega]
+description = "Junta src/sql/*.sql em src/entrega.sql"
+run = '''
+saida=src/entrega.sql
+: > "$saida"
+for f in src/sql/*.sql; do
+  printf -- '-- ===== %s =====\n' "$(basename "$f")" >> "$saida"
+  cat "$f" >> "$saida"
+  printf '\n' >> "$saida"
+done
+echo "gerado: $saida"
+'''
+
+[tasks."entrega:testar"]
+description = "Gera a entrega e roda ela num banco vazio"
+depends = ["entrega", "db:zerar"]
+run = 'psql -X -v ON_ERROR_STOP=1 -f src/entrega.sql'

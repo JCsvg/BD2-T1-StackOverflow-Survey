@@ -1,0 +1,23 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style/code/css-code}[2026/10/01 Bloco de codigo CSS]
+\RequirePackage{style/code/code-base}
+
+% flex e grid ficam so na classe 1 (propriedade); como valor de display saem
+% na mesma cor, o que e aceitavel. Palavra em duas classes da cor imprevisivel.
+\lstdefinelanguage{CSS}{
+  morekeywords={color,background,background-color,border,border-radius,border-top,border-bottom,border-left,border-right,border-collapse,border-spacing,outline,outline-offset,margin,margin-top,margin-bottom,margin-left,margin-right,margin-inline,margin-block,padding,padding-top,padding-bottom,padding-left,padding-right,padding-inline,padding-block,display,position,inset,width,height,min-width,max-width,min-height,max-height,box-sizing,aspect-ratio,font,font-size,font-family,font-weight,font-style,line-height,letter-spacing,text-align,text-decoration,text-transform,white-space,list-style,flex,flex-direction,flex-wrap,flex-flow,flex-grow,flex-shrink,flex-basis,order,grid,grid-template-columns,grid-template-rows,grid-template-areas,grid-area,grid-column,grid-row,gap,row-gap,column-gap,align-items,align-self,align-content,justify-content,justify-items,justify-self,place-items,place-content,top,left,right,bottom,opacity,transition,transform,overflow,overflow-x,overflow-y,z-index,box-shadow,content,cursor,color-scheme,accent-color,vertical-align,visibility},
+  morekeywords=[2]{auto,none,block,inline,inline-block,inline-flex,inline-grid,absolute,relative,fixed,sticky,static,solid,dashed,dotted,bold,normal,italic,center,start,end,stretch,space-between,space-around,space-evenly,wrap,nowrap,row,column,border-box,content-box,collapse,hidden,scroll,inherit,initial,transparent,currentcolor,dense,uppercase,underline,pointer,light,dark},
+  morekeywords=[3]{rgb,rgba,hsl,oklch,var,calc,url,repeat,minmax,clamp,min,max,fit-content,light-dark},
+  sensitive=false,
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]",
+  alsoletter={-@},
+}
+\lstdefinestyle{cssdark}{
+  style=codebase,
+  language=CSS,
+  morekeywords=[3]{@media,@import,@keyframes,@font-face,@supports,@layer,@container},
+}
+\DeclareCodeLang{css}{cssdark}
+\endinput

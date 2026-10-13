@@ -1,0 +1,13 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style/code/sh-code}[2026/10/01 Bloco de codigo shell script]
+\RequirePackage{style/code/code-base}
+
+\lstdefinestyle{shdark}{
+  style=codebase,
+  language=bash,
+  morekeywords={local,readonly,declare,export,select,until,function,source},
+  morekeywords=[3]{echo,cd,ls,cat,grep,sed,awk,mkdir,rm,cp,mv,chmod,exit,set,read,printf,test,sudo,git},
+  moredelim=[s][\color{codenumber}]{\$\{}{\}},
+}
+\DeclareCodeLang{sh}{shdark}
+\endinput

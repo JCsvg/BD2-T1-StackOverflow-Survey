@@ -1,0 +1,15 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style/code/java-code}[2026/10/01 Bloco de codigo Java]
+\RequirePackage{style/code/code-base}
+
+\lstdefinestyle{javadark}{
+  style=codebase,
+  language=Java,
+  alsoletter={@},
+  morekeywords=[3]{@Override,@Deprecated,@FunctionalInterface,@SuppressWarnings,@SafeVarargs},
+  morekeywords={var,record,sealed,permits,yield,true,false,null},
+  morekeywords=[2]{int,long,short,byte,char,float,double,boolean,void,String,Integer,Long,Double,Boolean,Object,List,Map,Set,ArrayList,HashMap,Optional},
+  morekeywords=[3]{System,out,println,print,main,Math},
+}
+\DeclareCodeLang{java}{javadark}
+\endinput

@@ -1,0 +1,97 @@
+\section{Passo 8: variáveis e \texttt{.env}}
+
+\objetivo{tirar senha e porta do \cmd{compose.yaml} e deixar num lugar só,
+fora do git.}
+
+Hoje \cmd{loja} e \cmd{loja123} estão escritos no compose, no healthcheck, e
+você digita de novo em cada \cmd{psql}. Se mudar um, os outros ficam errados.
+O Compose sabe ler variáveis com \cmd{\$\{NOME\}}.
+
+\begin{yamlcode}[legenda=compose.yaml (trecho)]
+    environment:
+<@\novo@>      POSTGRES_USER: ${PGUSER:-loja}
+<@\novo@>      POSTGRES_PASSWORD: ${PGPASSWORD:?defina PGPASSWORD}
+<@\novo@>      POSTGRES_DB: ${PGDATABASE:-loja}
+    ports:
+<@\novo@>      - "${PGPORT:-5433}:5432"
+    ...
+    healthcheck:
+<@\novo@>      test:
+<@\novo@>        - CMD-SHELL
+<@\novo@>        - pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}
+\end{yamlcode}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+Sintaxe & Se a variável existe & Se não existe \\
+\midrule
+\cmd{\$\{NOME\}} & Usa o valor & Vira vazio, com aviso. Perigoso \\
+\cmd{\$\{NOME:-padrão\}} & Usa o valor & Usa \cmd{padrão} \\
+\cmd{\$\{NOME:?mensagem\}} & Usa o valor & \textbf{Para tudo} e mostra a mensagem \\
+\cmd{\$\$\{NOME\}} & \multicolumn{2}{Y}{Não é do Compose: vira \cmd{\$\{NOME\}} literal, resolvido \textbf{dentro do container}} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Por que os nomes \cmd{PG*}?} São as variáveis que o \cmd{psql} lê
+sozinho. Definindo \cmd{PGHOST}, \cmd{PGPORT}, \cmd{PGUSER}, \cmd{PGPASSWORD} e
+\cmd{PGDATABASE} uma vez, o compose usa e o \cmd{psql} também, sem flag
+nenhuma. O compose faz a tradução de \cmd{PGPASSWORD} para
+\cmd{POSTGRES\_PASSWORD}.
+
+\textbf{Por que \cmd{:?} na senha e \cmd{:-} no resto?} Usuário e porta têm um
+padrão razoável. Senha não: melhor parar com uma mensagem clara do que subir
+com senha vazia.
+
+\textbf{Por que \cmd{\$\$} no healthcheck?} Com \cmd{\$} simples, o Compose
+substituiria na sua máquina. Com \cmd{\$\$}, o texto chega intacto ao
+container, onde \cmd{POSTGRES\_USER} existe (você definiu em
+\cmd{environment}).
+
+Sem nenhuma variável definida:
+
+\begin{termcode}
+$ docker compose config
+<@\erro@>error while interpolating services.db.environment.POSTGRES_PASSWORD:
+<@\erro@>required variable PGPASSWORD is missing a value: defina PGPASSWORD
+\end{termcode}
+
+Crie o \cmd{.env} ao lado do \cmd{compose.yaml}. O Compose lê esse arquivo
+\textbf{sozinho}:
+
+\shcodefile[legenda=.env]{exemplos/loja/.env}
+
+Formato \cmd{NOME=valor}, sem espaço em volta do \cmd{=}, sem aspas. E ponha
+\cmd{.env} no \cmd{.gitignore}.
+
+\begin{termcode}
+$ docker compose config
+    environment:
+<@\novo@>      POSTGRES_DB: loja
+<@\novo@>      POSTGRES_PASSWORD: loja123
+<@\novo@>      POSTGRES_USER: loja
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}
+$ docker compose up -d --wait
+<@\novo@> Container loja-db-1 Healthy
+\end{termcode}
+
+O \cmd{config} mostra os valores já substituídos. É assim que você confere se
+a variável chegou.
+
+\begin{dica}
+De onde o Compose tira as variáveis, em ordem de prioridade: (1) do terminal
+onde você rodou o comando, inclusive as que o \textbf{mise} exporta; (2) do
+arquivo \cmd{.env}; (3) do padrão escrito com \cmd{:-}. Com o mise
+configurado, ele vence o \cmd{.env}.
+\end{dica}
+
+\begin{fonte}
+Sintaxe \cmd{\$\{\}}: docs.docker.com/reference/compose-file/interpolation/.
+Prioridade entre terminal, \cmd{.env} e padrão:
+docs.docker.com/compose/how-tos/environment-variables/envvars-precedence/.
+Variáveis que o \cmd{psql} lê: postgresql.org/docs/current/libpq-envars.html.
+\end{fonte}

@@ -1,0 +1,56 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[brazilian]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{style/code/sh-code}
+\usepackage{style/code/yaml-code}
+\usepackage{style/code/sql-code}
+\usepackage{style/code/term-code}
+\usepackage{style/apostila}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=2pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\hbadness=2000  % linha um pouco frouxa (badness até 2000) não vira aviso
+
+\title{Docker Compose passo a passo\\\large Um \texttt{compose.yaml} real, construído do zero}
+\author{Feito para o JC, BD2 Trabalho 1}
+\date{9 de outubro de 2026}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\clearpage
+
+\input{pages/00-como-usar}
+\clearpage
+\input{pages/01-docker-e-name}
+\clearpage
+\input{pages/02-servico}
+\clearpage
+\input{pages/03-environment}
+\clearpage
+\input{pages/04-ports}
+\clearpage
+\input{pages/05-volumes}
+\clearpage
+\input{pages/06-bind-mount}
+\clearpage
+\input{pages/07-healthcheck}
+\clearpage
+\input{pages/08-variaveis}
+\clearpage
+\input{pages/09-init}
+\clearpage
+\input{pages/10-final}
+\clearpage
+\input{pages/11-bd2}
+\clearpage
+\input{pages/12-cola}
+
+\end{document}

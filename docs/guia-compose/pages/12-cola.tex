@@ -1,0 +1,77 @@
+\section{Cola: comandos, erros e onde pesquisar}
+
+\subsection*{Comandos}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Comando & Faz \\
+\midrule
+\cmd{docker compose config} & Valida e mostra o arquivo com as variáveis resolvidas. \cmd{--quiet} só valida \\
+\cmd{docker compose up -d} & Cria e sobe em segundo plano \\
+\cmd{docker compose up -d --wait} & Idem, e espera o healthcheck \\
+\cmd{docker compose ps} / \cmd{ps -a} & Estado; \cmd{-a} inclui os que pararam \\
+\cmd{docker compose logs db} & Log. \cmd{-f} acompanha ao vivo, \cmd{--tail 30} só o fim \\
+\cmd{docker compose exec db <cmd>} & Roda algo dentro do container (\cmd{psql}, \cmd{ls}, \cmd{bash}) \\
+\cmd{docker compose stop} / \cmd{start} & Pausa e retoma sem remover nada \\
+\cmd{docker compose down} & Remove container e rede, \textbf{mantém o volume} \\
+\cmd{docker compose down -v} & Remove tudo, \textbf{inclusive os dados} \\
+\cmd{docker compose pull} & Atualiza a imagem dentro da mesma tag \\
+\cmd{docker volume ls} & Lista volumes \\
+\cmd{docker compose <cmd> --help} & Ajuda de qualquer comando \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Erros vistos neste guia}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}YYc@{}}
+\toprule
+Mensagem & Causa & Passo \\
+\midrule
+\cmd{Exited (1)} e ``superuser password is not specified'' & Falta \cmd{POSTGRES\_PASSWORD} & 2 \\
+``found character that cannot start any token'' & Tab na indentação & 3 \\
+``must be a mapping'' & Falta espaço depois de \cmd{:} & 3 \\
+``Conexão recusada'' no \cmd{psql} & Falta \cmd{ports}, ou porta errada & 3, 4 \\
+``port is already allocated'' & Porta do PC em uso & 4 \\
+``relation ... does not exist'' depois de \cmd{down} & Sem volume & 5 \\
+``refers to undefined volume'' & Nome diferente nos dois \cmd{volumes} & 5 \\
+``in 18+, these Docker images are configured...'' & Caminho antigo \cmd{/var/lib/postgresql/data} & 5 \\
+``password authentication failed'' & Senha mudou depois de criar o volume & 5 \\
+``could not open file ... No such file'' & CSV não montado, ou caminho errado & 6 \\
+``Read-only file system'' & O \cmd{:ro} fazendo o trabalho dele & 6 \\
+``required variable ... is missing a value'' & Variável com \cmd{:?} não definida & 8 \\
+``Skipping initialization'' & Volume já tinha banco; o init não roda & 9 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Onde pesquisar}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Dúvida & Fonte \\
+\midrule
+Campos de um serviço & docs.docker.com/reference/compose-file/services/ \\
+Volumes & docs.docker.com/reference/compose-file/volumes/ \\
+\cmd{\$\{\}} e \cmd{\$\$} & docs.docker.com/reference/compose-file/interpolation/ \\
+Terminal, \cmd{.env} ou padrão & docs.docker.com/compose/how-tos/environment-variables/envvars-precedence/ \\
+Comandos & docs.docker.com/reference/cli/docker/compose/ \\
+Variáveis, caminhos e init da imagem & hub.docker.com/\_/postgres \\
+Quando a página da imagem não basta & github.com/docker-library/postgres (issues e o \cmd{docker-entrypoint.sh}) \\
+\cmd{COPY} & postgresql.org/docs/current/sql-copy.html \\
+\cmd{psql} e \cmd{\textbackslash copy} & postgresql.org/docs/current/app-psql.html \\
+Variáveis \cmd{PG*} & postgresql.org/docs/current/libpq-envars.html \\
+\cmd{pg\_isready} & postgresql.org/docs/current/app-pg-isready.html \\
+Sintaxe YAML & learnxinyminutes.com/yaml (rápido) ou yaml.org/spec (completo) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Os endereços das docs do Docker mudam de vez em quando. Se der 404, busque o
+título da página no próprio docs.docker.com.

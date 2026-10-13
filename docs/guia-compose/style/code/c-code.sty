@@ -1,0 +1,14 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style/code/c-code}[2026/10/01 Bloco de codigo C]
+\RequirePackage{style/code/code-base}
+
+\lstdefinestyle{cdark}{
+  style=codebase,
+  language=C,
+  directivestyle=\color{codefunc},
+  morekeywords={bool,true,false,NULL,inline,restrict},
+  morekeywords=[2]{int,char,float,double,void,long,short,unsigned,signed,size_t,uint8_t,uint16_t,uint32_t,uint64_t,int8_t,int16_t,int32_t,int64_t,FILE},
+  morekeywords=[3]{printf,scanf,malloc,calloc,realloc,free,memcpy,memset,strlen,strcmp,fopen,fclose,main},
+}
+\DeclareCodeLang{c}{cdark}
+\endinput

@@ -1,0 +1,61 @@
+\section{Passo 0: conferir o Docker}
+
+\objetivo{garantir que qualquer erro daqui para frente é do seu arquivo, e
+não do Docker.}
+
+\begin{termcode}
+$ systemctl is-active docker
+active
+$ docker compose version
+Docker Compose version 5.5.1
+\end{termcode}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Se aparecer & Faça \\
+\midrule
+\cmd{inactive} & \cmd{sudo systemctl enable --now docker} \\
+\cmd{permission denied ... docker.sock} & \cmd{sudo usermod -aG docker \$USER}, depois saia e entre de novo na sessão \\
+\cmd{'compose' is not a docker command} & \cmd{sudo pacman -S docker-compose} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{fonte}
+Instalação no Arch: wiki.archlinux.org/title/Docker. Grupo \cmd{docker} e
+permissões: docs.docker.com, página ``Linux post-installation steps''.
+\end{fonte}
+
+\section{Passo 1: pasta e \texttt{name}}
+
+\objetivo{criar o arquivo e dar um nome ao projeto.}
+
+\begin{termcode}
+$ mkdir loja && cd loja
+$ code compose.yaml
+\end{termcode}
+
+\begin{yamlcode}[legenda=compose.yaml]
+<@\novo@>name: loja
+\end{yamlcode}
+
+\textbf{O que é:} \cmd{name} é o nome do projeto. Tudo o que o Compose criar
+recebe esse prefixo: o container vai se chamar \cmd{loja-db-1}, o volume
+\cmd{loja\_dados}, a rede \cmd{loja\_default}. Se você omitir, o Compose usa o
+nome da pasta.
+
+\textbf{Regra:} só letras minúsculas, números, \cmd{-} e \cmd{\_}.
+
+Agora o comando mais importante deste guia. \cmd{docker compose config} lê o
+arquivo, valida e mostra como o Compose entendeu:
+
+\begin{termcode}
+$ docker compose config
+name: loja
+services: {}
+\end{termcode}
+
+\textbf{O que observar:} o Compose aceitou, e mostra \cmd{services: \{\}}, uma
+lista de serviços vazia. Um arquivo válido, mas que não faz nada. Hora de
+colocar um serviço.

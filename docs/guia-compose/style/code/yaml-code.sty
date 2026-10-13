@@ -1,0 +1,22 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style/code/yaml-code}[2026/10/02 Bloco de codigo YAML (Docker Compose)]
+\RequirePackage{style/code/code-base}
+
+% O listings nao sabe achar "chave:" em YAML generico. As chaves coloridas sao
+% as do Docker Compose. Chave fora desta lista sai na cor de texto.
+\lstdefinelanguage{YAML}{
+  sensitive=true,
+  morecomment=[l]{\#},
+  morestring=[b]",
+  morestring=[b]',
+}
+\lstdefinestyle{yamldark}{
+  style=codebase,
+  language=YAML,
+  alsoletter={-},
+  morekeywords={services,volumes,networks,configs,secrets,image,build,context,dockerfile,target,args,ports,expose,environment,env_file,depends_on,condition,restart,command,entrypoint,healthcheck,test,interval,timeout,retries,start_period,container_name,working_dir,user,labels,driver,external,name,profiles},
+  morekeywords=[2]{true,false,null},
+  morekeywords=[3]{service_started,service_healthy,service_completed_successfully,always,unless-stopped,on-failure},
+}
+\DeclareCodeLang{yaml}{yamldark}
+\endinput

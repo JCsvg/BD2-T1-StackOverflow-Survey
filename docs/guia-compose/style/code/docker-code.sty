@@ -1,0 +1,22 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style/code/docker-code}[2026/10/02 Bloco de codigo Dockerfile]
+\RequirePackage{style/code/code-base}
+
+% Sensivel a maiusculas de proposito: com sensitive=false o "run" de
+% "RUN npm run build" sairia como instrucao.
+\lstdefinelanguage{Dockerfile}{
+  morekeywords={FROM,AS,RUN,CMD,LABEL,EXPOSE,ENV,ADD,COPY,ENTRYPOINT,VOLUME,USER,WORKDIR,ARG,ONBUILD,STOPSIGNAL,HEALTHCHECK,SHELL},
+  sensitive=true,
+  morecomment=[l]{\#},
+  morestring=[b]",
+  morestring=[b]',
+}
+\lstdefinestyle{dockerdark}{
+  style=codebase,
+  language=Dockerfile,
+  alsoletter={-},
+  morekeywords=[2]{--from,--chown,--chmod,--mount,--platform,--interval,--timeout,--retries,--start-period},
+  morekeywords=[3]{apt-get,apk,pip,npm,composer,gcc,make,curl,docker-php-ext-install},
+}
+\DeclareCodeLang{docker}{dockerdark}
+\endinput

@@ -1,0 +1,18 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style/code/term-code}[2026/10/09 Bloco de codigo terminal (comando e saida)]
+\RequirePackage{style/code/code-base}
+
+% Comando e saída juntos, como aparecem na tela. A linha que começa com "$ "
+% é o que se digita e sai na cor de função; o resto é a resposta, na cor de texto.
+% Já vem com a legenda TERMINAL; [legenda=outra] troca.
+\lstdefinelanguage{Terminal}{
+  sensitive=true,
+  moredelim=[l][\color{codefunc}]{\$\ },
+}
+\lstdefinestyle{termdark}{
+  style=codebase,
+  language=Terminal,
+}
+\DeclareCodeLang{term}{termdark}
+\tcbset{termcode/.append style={legenda=terminal}}
+\endinput

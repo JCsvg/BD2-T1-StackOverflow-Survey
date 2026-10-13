@@ -1,0 +1,65 @@
+\section{Passo 4: \texttt{ports}, conectar do seu PC}
+
+\objetivo{abrir uma porta no seu computador que leva até o Postgres no
+container.}
+
+\begin{yamlcode}[legenda=compose.yaml (trecho)]
+    environment:
+      POSTGRES_USER: loja
+      POSTGRES_PASSWORD: loja123
+      POSTGRES_DB: loja
+<@\novo@>    ports:
+<@\novo@>      - "5433:5432"
+\end{yamlcode}
+
+\textbf{Formato:} \cmd{"porta\_no\_seu\_PC:porta\_no\_container"}.
+
+\begin{itemize}
+  \item Lado direito, \textbf{5432}: é onde o Postgres escuta dentro do
+    container. Vem da imagem, não muda.
+  \item Lado esquerdo, \textbf{5433}: escolha sua. Usei 5433 e não 5432 para
+    não brigar com um Postgres instalado direto no sistema. Para conferir se
+    uma porta está livre: \cmd{ss -ltn | grep 5433} (nada impresso, livre).
+  \item \cmd{ports} é uma \textbf{lista} (hífen), porque um serviço pode
+    publicar várias portas.
+  \item \textbf{Aspas obrigatórias.} Sem elas, o YAML pode ler \cmd{nn:nn}
+    como número em base 60.
+\end{itemize}
+
+\begin{termcode}
+$ docker compose up -d
+$ docker compose ps
+NAME        STATUS         PORTS
+<@\destaque@>loja-db-1   Up 4 seconds   0.0.0.0:5433->5432/tcp, ...
+$ PGPASSWORD=loja123 psql -h localhost -p 5433 \
+    -U loja -d loja -c "SELECT 1"
+ ?column?
+----------
+        1
+\end{termcode}
+
+Agora a coluna \cmd{PORTS} mostra a seta: 5433 do PC vai para 5432 do
+container. O \cmd{-h localhost} é obrigatório; sem ele o \cmd{psql} tenta o
+socket de um Postgres local, não o container.
+
+\subsection*{Erro: porta ocupada}
+
+Se outro programa já usa a porta do lado esquerdo:
+
+\begin{termcode}
+$ docker compose up -d
+<@\erro@>Error response from daemon: ... Bind for 0.0.0.0:5434
+<@\erro@>failed: port is already allocated
+\end{termcode}
+
+Troque o número da esquerda. O da direita continua 5432.
+
+\begin{dica}
+\cmd{"127.0.0.1:5433:5432"} publica a porta só para o próprio PC. Sem o IP,
+qualquer um na mesma rede (o Wi-Fi da UEL, por exemplo) pode tentar conectar.
+\end{dica}
+
+\begin{fonte}
+Campo \cmd{ports}: docs.docker.com/reference/compose-file/services/, seção
+\emph{ports}.
+\end{fonte}
