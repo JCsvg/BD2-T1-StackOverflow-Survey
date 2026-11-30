@@ -14,3 +14,9 @@ mise.local.toml
 
 # Arquivos gerados do LaTeX
 build/
+
+# Trabalho de colega, so para consulta (nao publicar)
+solucao.sql
+
+# Pasta de teste local do entrega.sql (links para src/data)
+dados/

@@ -4,6 +4,8 @@ PGPORT = "5433"
 PGUSER = "bd2_t2"
 # PGPASSWORD fica em mise.local.toml (fora do git). Modelo: mise.local.toml.example
 PGDATABASE = "bd2"
+# Só para o psql: abre já enxergando os schemas (SELECT * FROM resposta). As funções usam o schema sempre.
+PGOPTIONS = "-c search_path=integrado,original,public"
 
 [tasks."db:up"]
 description = "Sobe o Postgres e espera ficar pronto"
@@ -41,6 +43,28 @@ for f in src/sql/*.sql; do
   psql -X -v ON_ERROR_STOP=1 -f "$f" || exit 1
 done
 '''
+
+[tasks."gerar:originais"]
+description = "Gera src/sql/01-originais.sql a partir do cabeçalho dos CSVs"
+run = "python3 -I src/ferramentas/gerar_originais.py"
+
+[tasks."carga:90"]
+description = "Carrega os 90% dos 3 CSVs de src/data (montada em /dados no container). Só para desenvolvimento"
+run = """
+psql -X -v ON_ERROR_STOP=1 \
+  -c "SELECT original.carga_original(2023, '90', '/dados/survey_2023.csv')" \
+  -c "SELECT original.carga_original(2024, '90', '/dados/survey_2024.csv')" \
+  -c "SELECT original.carga_original(2025, '90', '/dados/survey_2025.csv')"
+"""
+
+[tasks."carga:10"]
+description = "Carrega os 10% finais dos 3 anos (item 5). Só para desenvolvimento"
+run = """
+psql -X -v ON_ERROR_STOP=1 \
+  -c "SELECT original.carga_original(2023, '10')" \
+  -c "SELECT original.carga_original(2024, '10')" \
+  -c "SELECT original.carga_original(2025, '10')"
+"""
 
 [tasks.entrega]
 description = "Junta src/sql/*.sql em src/entrega.sql"
